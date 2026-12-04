@@ -141,6 +141,39 @@ export class World {
       img.data[o] = Math.min(255, r * sh); img.data[o + 1] = Math.min(255, g * sh); img.data[o + 2] = Math.min(255, b * sh); img.data[o + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
+    // Fine, quiet elevation contours keep the map legible when zoomed out and give
+    // the local minimap a strong sense of ridges, bowls and fall lines.
+    const samples = 64, pitch = R / samples, contourStep = 120;
+    const terrain = new Float32Array((samples + 1) * (samples + 1));
+    let minH = Infinity, maxH = -Infinity;
+    for (let j = 0; j <= samples; j++) for (let i = 0; i <= samples; i++) {
+      const h = this.h(-this.half + i * this.size / samples, -this.half + j * this.size / samples);
+      terrain[j * (samples + 1) + i] = h; minH = Math.min(minH, h); maxH = Math.max(maxH, h);
+    }
+    ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 0.7;
+    for (let level = Math.ceil(minH / contourStep) * contourStep; level < maxH; level += contourStep) {
+      ctx.beginPath();
+      ctx.strokeStyle = level % (contourStep * 2) === 0 ? "rgba(39,65,76,.27)" : "rgba(39,65,76,.15)";
+      for (let j = 0; j < samples; j++) for (let i = 0; i < samples; i++) {
+        const a = terrain[j * (samples + 1) + i], b = terrain[j * (samples + 1) + i + 1];
+        const d = terrain[(j + 1) * (samples + 1) + i + 1], c0 = terrain[(j + 1) * (samples + 1) + i];
+        const vals = [a, b, d, c0], corners: [number, number][] = [[i * pitch, j * pitch], [(i + 1) * pitch, j * pitch], [(i + 1) * pitch, (j + 1) * pitch], [i * pitch, (j + 1) * pitch]];
+        const points: [number, number][] = [];
+        for (let e = 0; e < 4; e++) {
+          const n = (e + 1) & 3, h0 = vals[e], h1 = vals[n];
+          if ((h0 < level) !== (h1 < level)) {
+            const t = (level - h0) / (h1 - h0);
+            points.push([corners[e][0] + (corners[n][0] - corners[e][0]) * t, corners[e][1] + (corners[n][1] - corners[e][1]) * t]);
+          }
+        }
+        if (points.length >= 2) {
+          ctx.moveTo(points[0][0], points[0][1]); ctx.lineTo(points[1][0], points[1][1]);
+          if (points.length === 4) { ctx.moveTo(points[2][0], points[2][1]); ctx.lineTo(points[3][0], points[3][1]); }
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
     const P = (v: number) => (v + this.half) / k;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (const pass of [0, 1]) for (const r of this.runs) {

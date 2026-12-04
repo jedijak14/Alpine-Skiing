@@ -7,10 +7,10 @@ export interface Settings {
 }
 
 const TIMES: { name: string; t: number }[] = [
-  { name: "Sunrise", t: 6.15 }, { name: "Morning", t: 9 }, { name: "Midday", t: 12.5 }, { name: "Afternoon", t: 15.5 },
+  { name: "Dawn", t: 6.15 }, { name: "Morning", t: 9 }, { name: "Noon", t: 12.5 }, { name: "Afternoon", t: 15.5 },
   { name: "Sunset", t: 17.85 }, { name: "Dusk", t: 18.45 }, { name: "Night", t: 22 },
 ];
-const WEATHER: { name: string; w: Weather }[] = [{ name: "Clear", w: "clear" }, { name: "Cloudy", w: "cloudy" }, { name: "Snowfall", w: "snow" }, { name: "Blizzard", w: "storm" }];
+const WEATHER: { name: string; w: Weather }[] = [{ name: "Clear", w: "clear" }, { name: "Clouds", w: "cloudy" }, { name: "Snowfall", w: "snow" }, { name: "Blizzard", w: "storm" }];
 
 export const KEYS: [string, string][] = [
   ["A / D", "Steer left and right (skiing) - strafe (walking)"], ["W", "Pole push to gain speed (skiing) - walk forward"], ["S", "Snowplow brake (skiing) - walk back"],
@@ -20,16 +20,7 @@ export const KEYS: [string, string][] = [
 ];
 
 export function ControlsList() {
-  return (
-    <div className="grid grid-cols-1 gap-1.5">
-      {KEYS.map(([k, d]) => (
-        <div key={k} className="flex items-center gap-3 text-sm">
-          <span className="min-w-[84px] text-center px-2 py-1 rounded-md bg-white/10 border border-white/15 font-mono text-xs">{k}</span>
-          <span className="text-slate-300">{d}</span>
-        </div>
-      ))}
-    </div>
-  );
+  return <div className="grid grid-cols-1 gap-2">{KEYS.map(([k, d]) => <div key={k} className="flex items-center gap-3 text-sm"><span className="min-w-[84px] text-center px-2 py-1.5 rounded-lg bg-white/[.07] border border-white/10 font-mono text-xs text-white">{k}</span><span className="text-slate-300">{d}</span></div>)}</div>;
 }
 
 const fmtClock = (t: number) => `${String(Math.floor(t)).padStart(2, "0")}:${String(Math.floor((t % 1) * 60)).padStart(2, "0")}`;
@@ -37,18 +28,16 @@ const fmtClock = (t: number) => `${String(Math.floor(t)).padStart(2, "0")}:${Str
 export default function Menu({ s, setS, onPlay, onWardrobe }: { s: Settings; setS: (s: Settings) => void; onPlay: () => void; onWardrobe: () => void }) {
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
-  // Generate terrain thumbnails one at a time so the menu stays responsive.
   useEffect(() => {
-    let cancelled = false;
-    let i = 0;
+    let cancelled = false, i = 0;
     const step = () => {
       if (cancelled || i >= MOUNTAINS.length) return;
       const m = MOUNTAINS[i++];
-      const url = renderThumb(m, 160, 160);
-      setThumbs((t) => (cancelled ? t : { ...t, [m.id]: url }));
-      setTimeout(step, 30);
+      const url = renderThumb(m, 192, 192);
+      setThumbs((t) => cancelled ? t : { ...t, [m.id]: url });
+      setTimeout(step, 24);
     };
-    const id = setTimeout(step, 60);
+    const id = setTimeout(step, 40);
     return () => { cancelled = true; clearTimeout(id); };
   }, []);
   const m = useMemo(() => getMountain(s.mountain), [s.mountain]);
@@ -59,111 +48,55 @@ export default function Menu({ s, setS, onPlay, onWardrobe }: { s: Settings; set
   const base1 = m.bases[1]?.name ?? "Back base";
 
   return (
-    <div className="absolute inset-0 overflow-y-auto scroll" style={{ background: "#0b1220" }}>
-      {/* Background follows the selected mountain */}
-      <div className="fixed inset-0 pointer-events-none" aria-hidden="true">
-        <img key={m.id} src={m.image} alt="" className="w-full h-full object-cover fade-in" style={{ filter: "saturate(1.05)" }} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(7,12,24,.92) 0%, rgba(7,12,24,.7) 45%, rgba(7,12,24,.25) 100%), linear-gradient(0deg, rgba(7,12,24,.9), transparent 45%)" }} />
-      </div>
-      <div className="relative min-h-full flex flex-col px-6 md:px-14 py-8 max-w-[1500px] mx-auto">
-        <header className="flex items-center justify-between fade-in">
-          <div className="flex items-center gap-3">
-            <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M2 28 13 8l6 10 4-6 9 16H2Z" fill="#ff8a3d" /><path d="M13 8l3.6 6.2-3.6 2.6-3.2-5.4L13 8Z" fill="#fff" opacity=".9" /></svg>
-            <div>
-              <div className="text-xl font-semibold tracking-wide leading-none">ALPINE DESCENT</div>
-              <div className="label mt-1">Ski simulator</div>
-            </div>
+    <main className="alpine-menu absolute inset-0 overflow-y-auto scroll text-white">
+      <div className="alpine-menu-bg" aria-hidden="true"><img key={m.id} src={m.image} alt="" /><div /></div>
+      <div className="alpine-menu-content">
+        <header className="alpine-topbar">
+          <div className="brand-lockup">
+            <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="m2 31 12-23 7 12 4-7 11 18H2Z" fill="#f5a34d"/><path d="m14 8 4 7-4 3-3-6 3-4Z" fill="#fff"/></svg>
+            <div><div className="brand-name">ALPINE DESCENT</div><div className="brand-sub">A mountain is waiting</div></div>
           </div>
-          <div className="flex gap-2">
-            <button type="button" className="btn btn-ghost" onClick={() => setHelp(true)}>Controls</button>
-            <button type="button" className="btn btn-ghost" onClick={onWardrobe}>Wardrobe</button>
-          </div>
+          <div className="topbar-actions"><button className="menu-link" onClick={() => setHelp(true)}>Controls <span className="key-hint">?</span></button><button className="menu-link" onClick={onWardrobe}>Rider <span aria-hidden="true">↗</span></button></div>
         </header>
 
-        <div className="flex-1 grid lg:grid-cols-[1.05fr_1fr] gap-10 items-end mt-10">
-          <div className="fade-in">
-            <div className="label mb-3">Selected mountain</div>
-            <h1 className="text-5xl md:text-7xl font-semibold tracking-tight leading-[1.02]">{m.name}</h1>
-            <p className="text-lg text-slate-300 mt-3 max-w-xl">{m.description}</p>
-            <div className="flex flex-wrap gap-8 mt-7">
-              {[[`${m.runTarget}+`, "Runs"], [`${m.lifts}`, "Lifts"], [`${Math.round(vertical).toLocaleString()} m`, "Vertical"], [`${Math.round(apex).toLocaleString()} m`, "Summit"], [`${m.peaks.length}`, "Peaks"]].map(([v, l]) => (
-                <div key={l}><div className="text-2xl font-semibold">{v}</div><div className="label mt-1">{l}</div></div>
-              ))}
+        <section className="menu-hero" aria-labelledby="mountain-title">
+          <div className="hero-copy">
+            <div className="eyebrow"><span className="eyebrow-dot"/> THE HIGH COUNTRY · {m.tagline.toUpperCase()}</div>
+            <h1 id="mountain-title">{m.name}</h1>
+            <p>{m.description}</p>
+            <div className="hero-stats" aria-label="Resort stats">
+              {[[`${m.runTarget}+`, "Lines"], [`${m.lifts}`, "Lift network"], [`${Math.round(vertical).toLocaleString()} m`, "Vertical"]].map(([v, l]) => <div className="hero-stat" key={l}><strong>{v}</strong><span>{l}</span></div>)}
             </div>
-            <div className="mt-8 flex gap-3 flex-wrap">
-              <button type="button" className="btn btn-primary text-lg px-9 py-4" onClick={onPlay}>Enter the mountain</button>
-              <button type="button" className="btn btn-ghost px-6" onClick={onWardrobe}>Customize outfit</button>
-            </div>
+            <div className="hero-actions"><button type="button" className="launch-button" onClick={onPlay}><span>Drop in</span><span className="launch-arrow">↗</span></button><button type="button" className="outfit-button" onClick={onWardrobe}>Customize rider <span>→</span></button></div>
           </div>
+          <div className="hero-aside"><span className="vertical-rule"/><span className="aside-caption">FIND YOUR<br/>OWN LINE</span><span className="aside-index">0{MOUNTAINS.findIndex((x) => x.id === m.id) + 1} <i>/ 0{MOUNTAINS.length}</i></span></div>
+        </section>
 
-          <div className="glass-strong rounded-2xl p-5 fade-in">
-            <div className="label mb-3">Mountain</div>
-            <div className="grid grid-cols-3 gap-3">
-              {MOUNTAINS.map((mm) => {
-                const selected = s.mountain === mm.id;
-                const mmApex = Math.max(...mm.peaks.map((p) => p.h)) + mm.baseElev;
-                return (
-                  <button key={mm.id} type="button" aria-pressed={selected} onClick={() => set({ mountain: mm.id, time: mm.defaultTime })} className={`relative rounded-xl overflow-hidden text-left h-44 border-2 transition-all ${selected ? "border-orange-400 scale-[1.02]" : "border-transparent opacity-80 hover:opacity-100"}`}>
-                    <img src={mm.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                    <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgba(5,10,20,.94), rgba(5,10,20,.05) 70%)" }} />
-                    {thumbs[mm.id] && (
-                      <div className="absolute top-2 right-2 flex flex-col items-center gap-1">
-                        <img src={thumbs[mm.id]} alt={`${mm.name} terrain map`} className="w-16 h-16 sm:w-20 sm:h-20 rounded-md border border-white/40 shadow-lg" />
-                        <span className="text-[9px] uppercase tracking-wider text-white/80 bg-black/50 rounded px-1">Terrain</span>
-                      </div>
-                    )}
-                    {selected && <span className="absolute top-2 left-2 text-[10px] font-semibold uppercase tracking-wider bg-orange-500 text-white rounded-full px-2 py-0.5">Selected</span>}
-                    <div className="absolute bottom-2 left-3 right-2">
-                      <div className="font-semibold leading-tight">{mm.name}</div>
-                      <div className="text-[11px] text-slate-300 leading-tight mt-0.5">{mm.tagline}</div>
-                      <div className="text-[11px] text-slate-400 leading-tight mt-1">{mm.runTarget}+ runs · {mm.lifts} lifts · {Math.round(mmApex - mm.baseElev).toLocaleString()} m vertical</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-5 mt-5">
-              <div>
-                <div className="label mb-2">Time of day · {fmtClock(s.time)}</div>
-                <div className="flex flex-wrap gap-1.5">{TIMES.map((t) => <button key={t.name} type="button" className={`chip ${Math.abs(s.time - t.t) < 0.01 ? "chip-on" : ""}`} onClick={() => set({ time: t.t })}>{t.name}</button>)}</div>
-                <input className="mt-3" type="range" min={0} max={24} step={0.05} value={s.time} onChange={(e) => set({ time: +e.target.value })} aria-label="Time of day" />
-                <label className="flex items-center gap-2 text-sm text-slate-300 mt-2 cursor-pointer"><input type="checkbox" checked={s.timeScale > 0} onChange={(e) => set({ timeScale: e.target.checked ? 120 : 0 })} /> Let the day pass (2 minutes per hour)</label>
-              </div>
-              <div>
-                <div className="label mb-2">Weather</div>
-                <div className="flex flex-wrap gap-1.5">{WEATHER.map((w) => <button key={w.w} type="button" className={`chip ${s.weather === w.w ? "chip-on" : ""}`} onClick={() => set({ weather: w.w })}>{w.name}</button>)}</div>
-                <div className="label mt-4 mb-2">Start location</div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button type="button" className={`chip ${s.spawn === "main" ? "chip-on" : ""}`} onClick={() => set({ spawn: "main" })}>{base0}</button>
-                  <button type="button" className={`chip ${s.spawn === "back" ? "chip-on" : ""}`} onClick={() => set({ spawn: "back" })}>{base1}</button>
-                  <button type="button" className={`chip ${s.spawn === "summit" ? "chip-on" : ""}`} onClick={() => set({ spawn: "summit" })}>Summit station</button>
-                </div>
-              </div>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-5 mt-5">
-              <div>
-                <div className="label mb-2">Graphics</div>
-                <div className="flex gap-1.5">{["Performance", "Balanced", "Quality"].map((n, i) => <button key={n} type="button" className={`chip ${s.quality === i ? "chip-on" : ""}`} onClick={() => set({ quality: i as 0 | 1 | 2 })}>{n}</button>)}</div>
-              </div>
-              <div>
-                <div className="label mb-2">Music</div>
-                <div className="flex gap-1.5"><button type="button" className={`chip ${s.music ? "chip-on" : ""}`} onClick={() => set({ music: true })}>On</button><button type="button" className={`chip ${!s.music ? "chip-on" : ""}`} onClick={() => set({ music: false })}>Off</button></div>
-              </div>
-            </div>
+        <section className="resort-section" aria-label="Choose a mountain">
+          <div className="section-heading"><div><span className="section-kicker">CHOOSE YOUR TERRAIN</span><h2>Three worlds. Your line.</h2></div><span className="section-count">0{MOUNTAINS.length} DESTINATIONS</span></div>
+          <div className="resort-grid">
+            {MOUNTAINS.map((mm, i) => {
+              const selected = m.id === mm.id;
+              const mmApex = Math.max(...mm.peaks.map((p) => p.h)) + mm.baseElev;
+              return <button key={mm.id} type="button" aria-pressed={selected} onClick={() => set({ mountain: mm.id, time: mm.defaultTime })} className={`resort-card ${selected ? "is-selected" : ""}`}>
+                <div className="resort-art"><img src={mm.image} alt=""/><span className="resort-number">0{i + 1}</span>{thumbs[mm.id] && <img className="resort-map-thumb" src={thumbs[mm.id]} alt={`${mm.name} terrain preview`}/>}<span className="terrain-label">TRAIL MAP</span><span className="select-mark" aria-hidden="true">{selected ? "✓" : "+"}</span></div>
+                <div className="resort-info"><div className="resort-title-row"><strong>{mm.name}</strong><span>{selected ? "SELECTED" : "EXPLORE"}</span></div><p>{mm.tagline}</p><div className="resort-facts">{mm.runTarget}+ lines <b>·</b> {mm.lifts} lifts <b>·</b> {Math.round(mmApex - mm.baseElev).toLocaleString()} m</div></div>
+              </button>;
+            })}
           </div>
-        </div>
-        <footer className="mt-10 text-xs text-slate-500">Procedurally generated mountains. Every run, lift and tree is simulated in your browser.</footer>
+        </section>
+
+        <section className="conditions-section" aria-label="Mountain conditions and preferences">
+          <div className="section-heading conditions-heading"><div><span className="section-kicker">SET THE SCENE</span><h2>Your mountain, your moment.</h2></div><span className="clock-display">{fmtClock(s.time)} <i>LOCAL TIME</i></span></div>
+          <div className="conditions-grid">
+            <div className="condition-card time-card"><div className="control-title">Time of day</div><div className="option-row">{TIMES.map((t) => <button key={t.name} type="button" className={`chip ${Math.abs(s.time - t.t) < 0.01 ? "chip-on" : ""}`} onClick={() => set({ time: t.t })}>{t.name}</button>)}</div><input type="range" min={0} max={24} step={0.05} value={s.time} onChange={(e) => set({ time: +e.target.value })} aria-label="Time of day"/><label className="check-row"><input type="checkbox" checked={s.timeScale > 0} onChange={(e) => set({ timeScale: e.target.checked ? 120 : 0 })}/> Let the day pass</label></div>
+            <div className="condition-card"><div className="control-title">Weather</div><div className="option-row">{WEATHER.map((w) => <button key={w.w} type="button" className={`chip ${s.weather === w.w ? "chip-on" : ""}`} onClick={() => set({ weather: w.w })}>{w.name}</button>)}</div><div className="control-title second-title">Start point</div><div className="option-row">{[["main", base0], ["back", base1], ["summit", "Summit"]].map(([id, name]) => <button key={id} type="button" className={`chip ${s.spawn === id ? "chip-on" : ""}`} onClick={() => set({ spawn: id as Settings["spawn"] })}>{name}</button>)}</div></div>
+            <div className="condition-card"><div className="control-title">Graphics</div><div className="option-row">{["Performance", "Balanced", "Quality"].map((n, i) => <button key={n} type="button" className={`chip ${s.quality === i ? "chip-on" : ""}`} onClick={() => set({ quality: i as 0 | 1 | 2 })}>{n}</button>)}</div><div className="control-title second-title">Soundtrack</div><div className="option-row"><button type="button" className={`chip ${s.music ? "chip-on" : ""}`} onClick={() => set({ music: true })}>On</button><button type="button" className={`chip ${!s.music ? "chip-on" : ""}`} onClick={() => set({ music: false })}>Off</button></div></div>
+          </div>
+        </section>
+        <footer className="menu-footer"><span>ALPINE DESCENT <i>·</i> SKI THE LINE LESS TRAVELED</span><span>BUILT FOR THE MOUNTAIN</span></footer>
       </div>
-
-      {help && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 fade-in" onClick={() => setHelp(false)}>
-          <div className="glass-strong rounded-2xl p-7 w-[560px] max-w-[92vw] max-h-[90vh] overflow-y-auto scroll" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-5"><div className="text-2xl font-semibold">Controls</div><button type="button" className="btn btn-ghost py-2" onClick={() => setHelp(false)}>Close</button></div>
-            <ControlsList />
-          </div>
-        </div>
-      )}
-    </div>
+      {help && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 fade-in" onClick={() => setHelp(false)}><div className="glass-strong rounded-2xl p-7 w-[560px] max-w-full max-h-[90vh] overflow-y-auto scroll" onClick={(e) => e.stopPropagation()}><div className="flex justify-between items-center mb-5"><div><div className="section-kicker">ON THE MOUNTAIN</div><div className="text-2xl font-semibold mt-1">Controls</div></div><button type="button" className="btn btn-ghost py-2" onClick={() => setHelp(false)}>Close</button></div><ControlsList/></div></div>}
+    </main>
   );
 }

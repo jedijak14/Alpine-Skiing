@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { clamp } from "./noise";
 
 export interface Outfit {
@@ -26,6 +27,7 @@ function mat(color: string, rough = 0.75, metal = 0.0) {
   return m;
 }
 const limb = (r: number, L: number) => new THREE.CapsuleGeometry(r, Math.max(0.001, L - 2 * r), 4, 12);
+const roundBox = (w: number, h: number, d: number, r = 0.025) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) * 0.45));
 
 function jacketTexture(base: string, accent: string, pattern: number) {
   const c = document.createElement("canvas");
@@ -143,15 +145,15 @@ export class Avatar {
       const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
       add(knee, limb(0.072, 0.46), pants, 0, -0.22, 0);
       const ankle = new THREE.Group(); ankle.position.y = -0.44; knee.add(ankle);
-      const boot = add(ankle, new THREE.BoxGeometry(0.115, 0.17, 0.3), boots, 0, -0.03, 0.06);
-      add(ankle, new THREE.BoxGeometry(0.12, 0.05, 0.12), mat(o.boots === "#ffffff" ? "#ddd" : "#555", 0.4), 0, 0.07, -0.01);
+      const boot = add(ankle, roundBox(0.115, 0.17, 0.3), boots, 0, -0.03, 0.06);
+      add(ankle, roundBox(0.12, 0.05, 0.12), mat(o.boots === "#ffffff" ? "#ddd" : "#555", 0.4), 0, 0.07, -0.01);
       const ski = new THREE.Group(); ski.position.y = -0.135; ankle.add(ski);
       const skiM = mat(o.skis, 0.35, 0.15), accM = mat(o.skiAccent, 0.4);
-      add(ski, new THREE.BoxGeometry(0.095, 0.018, 1.45), skiM, 0, 0, 0.12);
-      add(ski, new THREE.BoxGeometry(0.03, 0.004, 1.4), accM, 0, 0.011, 0.12);
-      const tip = add(ski, new THREE.BoxGeometry(0.095, 0.018, 0.22), skiM, 0, 0.05, 0.9); tip.rotation.x = -0.35;
-      const tail = add(ski, new THREE.BoxGeometry(0.095, 0.018, 0.12), skiM, 0, 0.025, -0.62); tail.rotation.x = 0.3;
-      add(ski, new THREE.BoxGeometry(0.1, 0.045, 0.27), mat("#2b2e35", 0.5), 0, 0.03, 0.06);
+      add(ski, roundBox(0.095, 0.018, 1.45), skiM, 0, 0, 0.12);
+      add(ski, roundBox(0.03, 0.004, 1.4), accM, 0, 0.011, 0.12);
+      const tip = add(ski, roundBox(0.095, 0.018, 0.22), skiM, 0, 0.05, 0.9); tip.rotation.x = -0.35;
+      const tail = add(ski, roundBox(0.095, 0.018, 0.12), skiM, 0, 0.025, -0.62); tail.rotation.x = 0.3;
+      add(ski, roundBox(0.1, 0.045, 0.27), mat("#2b2e35", 0.5), 0, 0.03, 0.06);
       ski.visible = this.skisOn;
       this.legs.push({ hip, knee, ankle, ski, boot });
     }
@@ -163,9 +165,9 @@ export class Avatar {
     neck.rotation.x = Math.PI / 2;
     if (o.neckStyle === "gaiter") add(this.torso, new THREE.CylinderGeometry(0.082, 0.092, 0.12, 14, 1, true), new THREE.MeshStandardMaterial({ color: o.neck, roughness: 0.9, side: THREE.DoubleSide }), 0, 0.62, 0);
     if (o.backpack) {
-      add(this.torso, new THREE.BoxGeometry(0.3, 0.4, 0.16), mat(o.pack, 0.8), 0, 0.3, -0.2);
-      add(this.torso, new THREE.BoxGeometry(0.22, 0.14, 0.05), mat(o.accent, 0.8), 0, 0.2, -0.29);
-      for (const sx of [1, -1]) add(this.torso, new THREE.BoxGeometry(0.04, 0.4, 0.2), mat("#1b1b1f", 0.9), sx * 0.1, 0.36, -0.05).rotation.x = 0.12;
+      add(this.torso, roundBox(0.3, 0.4, 0.16), mat(o.pack, 0.8), 0, 0.3, -0.2);
+      add(this.torso, roundBox(0.22, 0.14, 0.05), mat(o.accent, 0.8), 0, 0.2, -0.29);
+      for (const sx of [1, -1]) add(this.torso, roundBox(0.04, 0.4, 0.2), mat("#1b1b1f", 0.9), sx * 0.1, 0.36, -0.05).rotation.x = 0.12;
     }
     // head
     this.head = new THREE.Group(); this.head.position.y = 0.67; this.torso.add(this.head);
@@ -184,8 +186,8 @@ export class Avatar {
       const sh = add(this.head, new THREE.SphereGeometry(0.125, 22, 14, 0, Math.PI * 2, 0, 1.72), mat(o.helmet, 0.35, 0.12), 0, 0.02, -0.008);
       sh.scale.set(1, 1.02, 1.08);
       for (const sx of [1, -1]) add(this.head, new THREE.SphereGeometry(0.04, 8, 8), mat(o.helmet, 0.5), sx * 0.112, -0.015, -0.005).scale.set(0.5, 1, 1);
-      if (o.headwear === "visor") add(this.head, new THREE.BoxGeometry(0.2, 0.01, 0.075), mat(o.helmet, 0.4), 0, 0.068, 0.125).rotation.x = -0.1;
-      else add(this.head, new THREE.BoxGeometry(0.03, 0.012, 0.18), mat(o.accent, 0.5), 0, 0.147, -0.006);
+      if (o.headwear === "visor") add(this.head, roundBox(0.2, 0.01, 0.075), mat(o.helmet, 0.4), 0, 0.068, 0.125).rotation.x = -0.1;
+      else add(this.head, roundBox(0.03, 0.012, 0.18), mat(o.accent, 0.5), 0, 0.147, -0.006);
     }
     // arms and poles
     for (const sx of [1, -1]) {

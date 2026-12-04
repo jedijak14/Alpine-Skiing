@@ -227,14 +227,14 @@ export function planLifts(w: World, rng: () => number) {
     const nearest = [...def.peaks].sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0];
     const dirP = Math.atan2(nearest.z - b.z, nearest.x - b.x);
     // bigger resorts get more base lifts, so each network differs
-    const count = bi === 0 ? Math.max(3, Math.round(def.lifts * 0.32)) : Math.max(2, Math.round(def.lifts * 0.26));
+    const count = bi === 0 ? Math.max(5, Math.round(def.lifts * 0.52)) : Math.max(4, Math.round(def.lifts * 0.44));
     for (let n = 0; n < count; n++) {
       const cands: Cand[] = [];
       const gond = bi === 0 && n === 0;
-      for (let at = 0; at < 30; at++) {
+      for (let at = 0; at < 48; at++) {
         const r = 125 + rng() * 150, a = dirP + (rng() - 0.5) * 2.4;
         const ax = b.x + Math.cos(a) * r, az = b.z + Math.sin(a) * r;
-        for (let k = 0; k < 12; k++) {
+        for (let k = 0; k < 14; k++) {
           const ang = dirP + (rng() - 0.5) * 2.2, len = (gond ? 1550 : 900) + rng() * (gond ? 1200 : 1700);
           const bx = ax + Math.cos(ang) * len, bz = az + Math.sin(ang) * len;
           const r2 = evalChair(ax, az, bx, bz, gond ? 1500 : 800);
@@ -253,7 +253,7 @@ export function planLifts(w: World, rng: () => number) {
   // ------- upper mountain lifts
   const target = def.lifts;
   let tries = 0;
-  while (lifts.length < target && tries < target * 10) {
+  while (lifts.length < target && tries < target * 16) {
     tries++;
     const pk = def.peaks[tries % def.peaks.length];
     let tx: number, tz: number;

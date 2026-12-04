@@ -75,7 +75,7 @@ export function generateRuns(w: World, rng: () => number, lifts: Lift[]): Run[] 
   const groomedTarget = w.def.groomedTarget ?? 170;
   const runTarget = w.def.runTarget ?? RUN_TARGET;
   let guard = 0;
-  while (runs.length < groomedTarget && guard++ < 1200) {
+  while (runs.length < groomedTarget && guard++ < 6000) {
     const l = tops[guard % tops.length];
     const sx = l.bx + l.dx * (14 + rng() * 26) + l.latX * (rng() - 0.5) * 50;
     const sz = l.bz + l.dz * (14 + rng() * 26) + l.latZ * (rng() - 0.5) * 50;

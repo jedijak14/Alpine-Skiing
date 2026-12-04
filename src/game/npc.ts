@@ -1,42 +1,86 @@
 import * as THREE from "three";
 import type { World } from "./world";
 import type { Run } from "./types";
-import { GB, lambertVC } from "./geom";
 import { mulberry32 } from "./noise";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const JACKETS = ["#d6382f", "#2f6fdb", "#f2b632", "#2fa86a", "#e5e7eb", "#8b3fd1", "#ff7a1a", "#17b6c9", "#c2185b", "#3a3f4a"];
 const PANTS = ["#23272f", "#2c3e5a", "#4a4f57", "#1b2a22", "#5b3a2a", "#101216"];
 const SKIS = ["#1d4ed8", "#d6382f", "#111827", "#f2b632", "#2fa86a", "#ffffff", "#7c3aed"];
+const materials = new Map<string, THREE.MeshStandardMaterial>();
+function material(color: string, roughness = 0.7, metalness = 0) {
+  const key = `${color}:${roughness}:${metalness}`;
+  let m = materials.get(key);
+  if (!m) { m = new THREE.MeshStandardMaterial({ color, roughness, metalness }); materials.set(key, m); }
+  return m;
+}
+const geo = {
+  torso: new THREE.LatheGeometry([
+    new THREE.Vector2(0.17, 0.02), new THREE.Vector2(0.205, 0.09), new THREE.Vector2(0.19, 0.22),
+    new THREE.Vector2(0.215, 0.36), new THREE.Vector2(0.255, 0.48), new THREE.Vector2(0.235, 0.56), new THREE.Vector2(0.15, 0.6),
+  ], 24),
+  thigh: new THREE.CapsuleGeometry(0.082, 0.31, 5, 12),
+  shin: new THREE.CapsuleGeometry(0.067, 0.29, 5, 12),
+  arm: new THREE.CapsuleGeometry(0.057, 0.27, 5, 12),
+  forearm: new THREE.CapsuleGeometry(0.048, 0.25, 5, 12),
+  neck: new THREE.CylinderGeometry(0.067, 0.073, 0.105, 16),
+  head: new THREE.SphereGeometry(0.105, 20, 16),
+  helmet: new THREE.SphereGeometry(0.123, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.62),
+  goggle: new THREE.CapsuleGeometry(0.033, 0.116, 4, 12),
+  joint: new THREE.SphereGeometry(0.073, 14, 12),
+  boot: new RoundedBoxGeometry(0.145, 0.17, 0.3, 4, 0.045),
+  ski: new RoundedBoxGeometry(0.09, 0.024, 1.58, 5, 0.04),
+  pole: new THREE.CylinderGeometry(0.008, 0.012, 0.82, 10),
+  cuff: new THREE.TorusGeometry(0.058, 0.012, 8, 16),
+};
 
+/** Hand-shaped, smoothly shaded ski-rider model with a distinct head, jacket, limbs, boots, skis and poles. */
 function buildNPC(rng: () => number) {
   const pick = <T,>(a: T[]) => a[Math.floor(rng() * a.length)];
-  const jk = pick(JACKETS), pn = pick(PANTS), hm = pick(JACKETS), sk = pick(SKIS), glove = "#16181d";
-  const up = new GB(), lo = new GB();
-  up.box(0, 0.3, 0, 0.38, 0.5, 0.23, jk);
-  up.box(0, 0.12, 0, 0.4, 0.06, 0.25, pick([jk, pn]));
-  up.box(0, 0.62, 0, 0.13, 0.1, 0.13, "#222");
-  up.box(0, 0.76, 0, 0.21, 0.23, 0.22, "#15171c");
-  up.box(0, 0.82, -0.005, 0.235, 0.13, 0.245, hm);
-  up.box(0, 0.77, 0.115, 0.19, 0.07, 0.03, pick(["#3aa0ff", "#ff9d2e", "#d0d4da", "#ff4d6d"]));
-  for (const s of [1, -1]) {
-    up.box(s * 0.26, 0.38, 0.18, 0.09, 0.4, 0.09, jk, 0, 1.0 + 0.0, 0);
-    up.box(s * 0.27, 0.2, 0.36, 0.08, 0.08, 0.08, glove);
-    up.cyl(s * 0.27, 0.22, 0.36, s * 0.3, -0.6, -0.45, 0.012, 0.012, 4, "#8a9099");
+  const jacket = material(pick(JACKETS), 0.82), pants = material(pick(PANTS), 0.86);
+  const helmet = material(pick(JACKETS), 0.42), skin = material("#bd8868", 0.9);
+  const glove = material("#16181d", 0.8), bootM = material("#1a1d22", 0.58), skiM = material(pick(SKIS), 0.34, 0.15);
+  const lens = material(pick(["#3aa0ff", "#ff9d2e", "#d0d4da", "#ff4d6d"]), 0.13, 0.72);
+  const poleM = material("#9da8b4", 0.32, 0.68), trim = material("#e7e6df", 0.65);
+  const upper = new THREE.Group(), lower = new THREE.Group();
+  const mesh = (parent: THREE.Object3D, geometry: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => {
+    const o = new THREE.Mesh(geometry, mat); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; parent.add(o); return o;
+  };
+  // Lower body: layered snow pants, articulated knees and rounded alpine boots.
+  mesh(lower, new THREE.SphereGeometry(0.19, 18, 14), pants, 0, 0.77, 0, 1.08, 0.72, 0.83);
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(side * 0.105, 0.72, 0); lower.add(leg);
+    mesh(leg, geo.thigh, pants, 0, -0.12, 0, 0.96, 1.15, 0.92);
+    mesh(leg, geo.joint, pants, 0, -0.34, 0.005, 0.88, 0.8, 0.88);
+    mesh(leg, geo.shin, pants, 0, -0.48, 0.015, 0.82, 1.02, 0.9);
+    mesh(leg, geo.boot, bootM, 0, -0.67, 0.065);
+    mesh(leg, geo.ski, skiM, 0, -0.77, 0.19);
+    mesh(leg, new THREE.SphereGeometry(0.046, 12, 10), skiM, 0, -0.756, 0.96, 0.85, 0.42, 1.1);
   }
-  if (rng() < 0.3) up.box(0, 0.3, -0.2, 0.3, 0.4, 0.16, pick(["#2a3a55", "#444", "#6b2d2d"]));
-  for (const s of [1, -1]) {
-    lo.cyl(s * 0.1, 0.84, 0, s * 0.11, 0.46, 0.22, 0.085, 0.08, 6, pn);
-    lo.cyl(s * 0.11, 0.46, 0.22, s * 0.11, 0.14, 0.0, 0.07, 0.065, 6, pn);
-    lo.box(s * 0.11, 0.08, 0.05, 0.12, 0.14, 0.3, "#16181d");
-    lo.box(s * 0.11, 0.0, 0.12, 0.1, 0.02, 1.5, sk);
-    lo.box(s * 0.11, 0.0, 0.12 + 0.77, 0.1, 0.02, 0.2, sk, 0, -0.35, 0);
+  // Upper body: tailored jacket, soft shoulder silhouette and articulated sleeves.
+  mesh(upper, geo.torso, jacket, 0, 0.12, 0, 1, 1, 0.86);
+  mesh(upper, new THREE.SphereGeometry(0.075, 16, 12), skin, 0, 0.72, 0);
+  mesh(upper, geo.neck, material("#26272b", 0.9), 0, 0.68, 0);
+  mesh(upper, geo.head, skin, 0, 0.83, 0.015, 0.91, 1.12, 0.96);
+  mesh(upper, geo.helmet, helmet, 0, 0.88, -0.006, 1, 1.02, 1.04);
+  const goggles = mesh(upper, geo.goggle, lens, 0, 0.83, 0.108, 1.1, 0.8, 0.58); goggles.rotation.z = Math.PI / 2;
+  mesh(upper, new THREE.CapsuleGeometry(0.009, 0.21, 3, 8), material("#20232a", 0.55), 0, 0.82, 0.082, 1, 0.75, 1);
+  for (const side of [-1, 1]) {
+    const shoulder = new THREE.Group(); shoulder.position.set(side * 0.225, 0.54, 0); upper.add(shoulder);
+    mesh(shoulder, geo.joint, jacket, 0, 0, 0, 0.98, 0.9, 0.92);
+    const sleeve = mesh(shoulder, geo.arm, jacket, side * 0.025, -0.13, 0.012, 1, 1, 1); sleeve.rotation.z = -side * 0.14;
+    mesh(shoulder, geo.forearm, jacket, side * 0.065, -0.36, 0.045, 0.92, 1, 0.96).rotation.z = -side * 0.25;
+    const mitt = mesh(shoulder, new THREE.SphereGeometry(0.057, 14, 12), glove, side * 0.085, -0.52, 0.09, 1, 1.05, 1.2);
+    mitt.rotation.z = -side * 0.2;
+    const pole = mesh(shoulder, geo.pole, poleM, side * 0.1, -0.92, 0.08); pole.rotation.z = -side * 0.12;
+    const basket = mesh(shoulder, new THREE.TorusGeometry(0.034, 0.004, 5, 12), trim, side * 0.1, -1.29, 0.08); basket.rotation.x = Math.PI / 2;
+    const cuff = mesh(shoulder, geo.cuff, trim, side * 0.064, -0.43, 0.045); cuff.rotation.x = Math.PI / 2;
   }
-  lo.box(0, 0.84, 0, 0.36, 0.16, 0.24, pn);
-  return { upper: up.build(), lower: lo.build() };
+  return { upper, lower };
 }
 
 interface NPC {
-  root: THREE.Group; upper: THREE.Mesh; run: Run | null; d: number; speed: number; amp: number; ph: number; freq: number; wait: number;
+  root: THREE.Group; upper: THREE.Group; run: Run | null; d: number; speed: number; amp: number; ph: number; freq: number; wait: number;
 }
 
 const _up = new THREE.Vector3(0, 1, 0);
@@ -47,12 +91,10 @@ export class NPCSystem {
   group = new THREE.Group();
   npcs: NPC[] = [];
   private rng: () => number;
-  private mat = lambertVC({ roughness: 0.7 });
 
   constructor(private w: World, count: number, shadows: boolean) {
     this.rng = mulberry32(w.def.seed + 1234);
     for (let i = 0; i < count; i++) this.npcs.push(this.make(shadows, true));
-    // guests around lodges
     for (const b of w.buildings.filter((b) => b.kind === "lodge")) {
       for (let i = 0; i < 9; i++) {
         const n = this.make(false, false);
@@ -69,11 +111,10 @@ export class NPCSystem {
   private make(shadows: boolean, mobile: boolean): NPC {
     const { upper, lower } = buildNPC(this.rng);
     const root = new THREE.Group();
-    const u = new THREE.Mesh(upper, this.mat), l = new THREE.Mesh(lower, this.mat);
-    u.position.y = 0.84; u.castShadow = l.castShadow = shadows;
-    root.add(l, u);
-    // geometry for upper was authored with origin at hips (y=0.84 world) -> offset handled above
-    const npc: NPC = { root, upper: u, run: null, d: 0, speed: 10, amp: 4, ph: this.rng() * 6, freq: 0.04, wait: 0 };
+    upper.position.y = 0.84;
+    root.add(lower, upper);
+    root.traverse((o) => { o.castShadow = shadows; o.receiveShadow = shadows; });
+    const npc: NPC = { root, upper, run: null, d: 0, speed: 10, amp: 4, ph: this.rng() * 6, freq: 0.04, wait: 0 };
     if (mobile) { root.visible = false; this.group.add(root); }
     return npc;
   }
@@ -113,7 +154,6 @@ export class NPCSystem {
       const wv = Math.sin(n.d * n.freq + n.ph), wc = Math.cos(n.d * n.freq + n.ph);
       const off = wv * n.amp;
       const x = x0 + (x1 - x0) * f - dz * off, z = z0 + (z1 - z0) * f + dx * off;
-      // heading includes lateral motion
       const lat = wc * n.amp * n.freq;
       const hx = dx - dz * lat, hz = dz + dx * lat;
       const yaw = Math.atan2(hx, hz);
@@ -124,7 +164,6 @@ export class NPCSystem {
       n.root.quaternion.copy(_q1).multiply(_q2);
       n.root.position.set(x, y, z);
       n.upper.rotation.set(0.35, wc * 0.2, -wc * 0.35 * Math.min(1, n.amp / 4));
-      // slow down on flats, keep a minimum
       const nh = w.h(x1, z1);
       const slope = (y - nh) / 10;
       n.speed += (Math.max(4, Math.min(20, 6 + slope * 38)) - n.speed) * dt * 0.5;

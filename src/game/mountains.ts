@@ -26,8 +26,8 @@ export const BASE_Y = 22;
  */
 export const MOUNTAINS: MountainDef[] = [
   {
-    id: "aurora", name: "Aurora Peak", seed: 2027, image: hero1, baseElev: 1180, treeline: 540, crag: 300, lifts: 15, defaultTime: 7.2,
-    runTarget: 720, groomedTarget: 140,
+    id: "aurora", name: "Aurora Peak", seed: 2027, image: hero1, baseElev: 1180, treeline: 540, crag: 300, lifts: 24, defaultTime: 7.2,
+    runTarget: 860, groomedTarget: 175,
     tagline: "One colossal volcano, wide open bowls",
     description: "A single dominant cone with smooth, sweeping faces. Long groomed cruisers wrap the front, quiet glades hide on the west shoulder, and the summit bowl stays open all season.",
     peaks: [
@@ -39,8 +39,8 @@ export const MOUNTAINS: MountainDef[] = [
     rock: [0.36, 0.32, 0.28],
   },
   {
-    id: "kestrel", name: "Kestrel Ridge", seed: 5555, image: hero2, baseElev: 1420, treeline: 620, crag: 460, lifts: 20, defaultTime: 17.2,
-    runTarget: 980, groomedTarget: 190,
+    id: "kestrel", name: "Kestrel Ridge", seed: 5555, image: hero2, baseElev: 1420, treeline: 620, crag: 460, lifts: 30, defaultTime: 17.2,
+    runTarget: 1160, groomedTarget: 230,
     tagline: "A four-peak ridgeline from end to end",
     description: "A broken east-west ridgeline with four distinct summits linked by traverses. Huge vertical, dense forests, and a remote valley at each end of the ridge.",
     peaks: [
@@ -53,8 +53,8 @@ export const MOUNTAINS: MountainDef[] = [
     rock: [0.38, 0.33, 0.26],
   },
   {
-    id: "silverhorn", name: "Silverhorn", seed: 31337, image: hero3, baseElev: 1650, treeline: 500, crag: 640, lifts: 16, defaultTime: 12.3,
-    runTarget: 840, groomedTarget: 160,
+    id: "silverhorn", name: "Silverhorn", seed: 31337, image: hero3, baseElev: 1650, treeline: 500, crag: 640, lifts: 28, defaultTime: 12.3,
+    runTarget: 990, groomedTarget: 200,
     tagline: "Twin horns and high alpine terrain",
     description: "Two jagged horns on a diagonal with serious vertical and exposed alpine lines. Wind-scoured ridges, tight chutes, and a high treeline for experts.",
     peaks: [

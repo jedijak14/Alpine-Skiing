@@ -19,3 +19,165 @@ canvas { display: block; }
 input[type="range"] { accent-color: #ff7a2e; width: 100%; }
 .fade-in { animation: fadein .5s ease both; }
 @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Cinematic, responsive resort-selection screen */
+.alpine-menu { background:#0b1119; color:#f4f5f4; isolation:isolate; }
+.alpine-menu-bg { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+.alpine-menu-bg img { width:100%; height:100%; object-fit:cover; object-position:center 44%; filter:saturate(.78) contrast(1.08); animation:menu-hero-drift 28s ease-in-out infinite alternate; }
+.alpine-menu-bg div { position:absolute; inset:0; background:linear-gradient(90deg,rgba(8,13,19,.94) 0%,rgba(8,13,19,.75) 44%,rgba(8,13,19,.18) 100%),linear-gradient(0deg,#0b1119 0%,rgba(11,17,25,.92) 8%,rgba(11,17,25,.08) 56%,rgba(5,9,14,.35) 100%); }
+@keyframes menu-hero-drift { from { transform:scale(1.015); } to { transform:scale(1.07); } }
+.alpine-menu-content { width:min(1440px,100%); margin:0 auto; padding:26px clamp(20px,5vw,76px) 18px; }
+.alpine-topbar { min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.brand-lockup { display:flex; align-items:center; gap:11px; }
+.brand-name { font-size:14px; line-height:1; letter-spacing:.17em; font-weight:750; }
+.brand-sub { margin-top:6px; color:rgba(255,255,255,.58); font-size:10px; letter-spacing:.11em; text-transform:uppercase; }
+.topbar-actions { display:flex; gap:8px; align-items:center; }
+.menu-link { background:rgba(8,14,19,.32); border:1px solid rgba(255,255,255,.24); border-radius:999px; padding:9px 15px; color:#fff; font-size:12px; letter-spacing:.02em; transition:background .18s,border-color .18s; }
+.menu-link:hover { background:rgba(255,255,255,.13); border-color:rgba(255,255,255,.48); }
+.key-hint { display:inline-grid; place-items:center; margin-left:5px; width:17px; height:17px; border-radius:50%; background:rgba(255,255,255,.16); }
+.menu-hero { min-height:clamp(310px,43vh,480px); display:flex; align-items:center; position:relative; padding:46px 0 48px; }
+.hero-copy { max-width:720px; }
+.eyebrow,.section-kicker { color:#e8ad6a; font-size:10px; font-weight:700; letter-spacing:.18em; }
+.eyebrow { display:flex; gap:9px; align-items:center; }
+.eyebrow-dot { width:7px; height:7px; border-radius:50%; background:#f6aa5c; box-shadow:0 0 12px #ee9a48; }
+.menu-hero h1 { margin:15px 0 10px; font-size:clamp(46px,7vw,86px); line-height:.98; letter-spacing:-.055em; font-weight:620; text-shadow:0 3px 28px rgba(0,0,0,.35); }
+.menu-hero p { max-width:590px; margin:0; color:rgba(244,247,250,.78); font-size:clamp(14px,1.4vw,17px); line-height:1.65; }
+.hero-stats { display:flex; gap:clamp(20px,4vw,52px); margin-top:23px; }
+.hero-stat { display:flex; flex-direction:column; gap:3px; }
+.hero-stat strong { font-size:19px; letter-spacing:.01em; font-weight:650; }
+.hero-stat span { color:rgba(240,244,249,.58); font-size:9px; letter-spacing:.13em; text-transform:uppercase; }
+.hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:20px; margin-top:23px; }
+.launch-button { display:inline-flex; align-items:center; gap:28px; min-height:49px; padding:0 17px 0 22px; background:#e8944c; border:1px solid rgba(255,255,255,.26); color:#16130f; border-radius:3px; font-weight:750; letter-spacing:.01em; box-shadow:0 8px 28px rgba(0,0,0,.2); transition:transform .16s,background .16s; }
+.launch-button:hover { transform:translateY(-2px); background:#f6a65f; }
+.launch-arrow { display:grid; place-items:center; width:27px; height:27px; border:1px solid rgba(32,23,15,.35); border-radius:50%; font-size:15px; }
+.outfit-button { padding:10px 0; color:#fff; font-size:12px; border-bottom:1px solid rgba(255,255,255,.42); }
+.outfit-button span { margin-left:9px; color:#e8ad6a; }
+.hero-aside { position:absolute; right:0; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:flex-end; gap:14px; }
+.vertical-rule { width:1px; height:72px; background:linear-gradient(transparent,#e8ad6a,transparent); }
+.aside-caption { color:rgba(255,255,255,.68); text-align:right; font-size:9px; letter-spacing:.2em; line-height:1.7; }
+.aside-index { font-size:11px; color:#e8ad6a; letter-spacing:.1em; }.aside-index i { color:rgba(255,255,255,.45); font-style:normal; }
+.resort-section,.conditions-section { padding-top:24px; }
+.section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:14px; }
+.section-heading h2 { margin:5px 0 0; font-size:clamp(20px,2.5vw,27px); letter-spacing:-.03em; font-weight:570; }
+.section-count,.clock-display i { color:rgba(255,255,255,.5); font-size:9px; letter-spacing:.13em; font-style:normal; }
+.resort-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.resort-card { min-width:0; padding:0; overflow:hidden; text-align:left; color:#fff; background:rgba(9,15,21,.78); border:1px solid rgba(255,255,255,.12); border-radius:4px; transition:border-color .18s,transform .18s,background .18s; }
+.resort-card:hover { transform:translateY(-3px); border-color:rgba(255,255,255,.46); }
+.resort-card.is-selected { border-color:#e8a15e; background:rgba(24,23,22,.88); box-shadow:0 0 0 1px rgba(232,161,94,.23); }
+.resort-art { height:clamp(112px,15vw,178px); position:relative; overflow:hidden; background:#202a30; }
+.resort-art:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(8,14,19,.42),transparent 65%); pointer-events:none; }
+.resort-art>img:first-child { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.resort-card:hover .resort-art>img:first-child { transform:scale(1.04); }
+.resort-number { position:absolute; z-index:1; left:12px; top:10px; color:rgba(255,255,255,.82); font-size:10px; letter-spacing:.14em; }
+.resort-map-thumb { position:absolute; z-index:2; right:10px; top:10px; width:clamp(52px,6.2vw,76px); aspect-ratio:1; border:1px solid rgba(255,255,255,.76); border-radius:2px; box-shadow:0 4px 14px #0008; }
+.terrain-label { position:absolute; z-index:2; right:10px; top:calc(10px + clamp(52px,6.2vw,76px) + 4px); padding:2px 5px; color:#fff; background:#101820be; font-size:7px; letter-spacing:.13em; }
+.select-mark { position:absolute; z-index:3; bottom:10px; right:11px; width:22px; height:22px; display:grid; place-items:center; color:#fff; background:#121a21aa; border:1px solid #ffffff70; border-radius:50%; font-size:12px; }
+.is-selected .select-mark { color:#16130f; background:#e8a15e; border-color:#e8a15e; }
+.resort-info { padding:11px 13px 12px; }
+.resort-title-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.resort-title-row strong { font-size:14px; font-weight:650; }
+.resort-title-row>span { color:#e8ad6a; font-size:8px; letter-spacing:.12em; }
+.resort-info p { margin:3px 0 8px; color:rgba(255,255,255,.6); font-size:11px; line-height:1.4; }
+.resort-facts { color:rgba(255,255,255,.83); font-size:9px; letter-spacing:.03em; }.resort-facts b { margin:0 5px; color:#e8ad6a; }
+.conditions-section { padding-top:28px; }
+.conditions-heading { align-items:center; }
+.clock-display { color:#fff; font-size:18px; font-variant-numeric:tabular-nums; }.clock-display i { display:block; margin-top:3px; text-align:right; }
+.conditions-grid { display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:12px; }
+.condition-card { min-width:0; padding:15px; background:rgba(9,15,21,.76); border:1px solid rgba(255,255,255,.1); border-radius:4px; }
+.control-title { margin-bottom:10px; font-size:11px; font-weight:650; color:rgba(255,255,255,.9); letter-spacing:.04em; }
+.second-title { margin-top:15px; }
+.option-row { display:flex; flex-wrap:wrap; gap:6px; }
+.alpine-menu .chip { padding:7px 10px; border-radius:3px; font-size:10px; color:rgba(255,255,255,.78); background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.12); line-height:1.15; }
+.alpine-menu .chip:hover { background:rgba(255,255,255,.14); }
+.alpine-menu .chip.chip-on { background:#d98a48; border-color:#e9a15e; color:#17130f; }
+.condition-card input[type="range"] { margin-top:14px; accent-color:#e8a15e; }
+.check-row { display:flex; align-items:center; gap:8px; margin-top:10px; color:rgba(255,255,255,.62); font-size:10px; cursor:pointer; }
+.check-row input { accent-color:#e8a15e; }
+.menu-footer { display:flex; justify-content:space-between; gap:12px; padding:22px 0 5px; color:rgba(255,255,255,.38); font-size:8px; letter-spacing:.13em; }
+.menu-footer i { color:#e8a15e; font-style:normal; }
+@media (max-width:850px) {
+ .alpine-menu-content { padding:18px 22px 16px; }
+ .menu-hero { min-height:320px; padding:40px 0 38px; }
+ .hero-aside { display:none; }
+ .conditions-grid { grid-template-columns:1fr 1fr; }
+ .time-card { grid-column:1/-1; }
+}
+@media (max-width:560px) {
+ .alpine-menu-bg img { object-position:57% center; }
+ .alpine-menu-bg div { background:linear-gradient(90deg,rgba(8,13,19,.8),rgba(8,13,19,.5)),linear-gradient(0deg,#0b1119 2%,rgba(11,17,25,.91) 18%,rgba(11,17,25,.06) 75%); }
+ .alpine-menu-content { padding:12px 15px 12px; }
+ .alpine-topbar { min-height:43px; }
+ .brand-lockup svg { width:31px; height:31px; }
+ .brand-name { font-size:11px; }.brand-sub { font-size:8px; margin-top:4px; }
+ .topbar-actions { gap:5px; }.menu-link { padding:7px 9px; font-size:10px; }
+ .menu-hero { min-height:0; padding:42px 0 27px; }
+ .eyebrow { font-size:8px; letter-spacing:.11em; }
+ .menu-hero h1 { font-size:clamp(42px,13vw,62px); margin-top:13px; }
+ .menu-hero p { font-size:13px; line-height:1.5; }
+ .hero-stats { gap:20px; margin-top:16px; }.hero-stat strong { font-size:16px; }.hero-stat span { font-size:8px; }
+ .hero-actions { margin-top:17px; gap:14px; }.launch-button { min-height:43px; gap:21px; padding-left:16px; font-size:13px; }.outfit-button { font-size:10px; }
+ .resort-section,.conditions-section { padding-top:17px; }
+ .section-heading { margin-bottom:11px; }.section-heading h2 { font-size:20px; }.section-kicker { font-size:8px; }
+ .section-count { font-size:7px; }
+ .resort-grid { grid-template-columns:1fr; gap:8px; }
+ .resort-card { display:grid; grid-template-columns:37% 1fr; min-height:106px; }
+ .resort-art { height:100%; min-height:106px; }
+ .resort-map-thumb { width:48px; right:7px; top:7px; }.terrain-label { top:59px; right:6px; font-size:6px; }
+ .resort-number { left:7px; top:7px; font-size:8px; }
+ .resort-info { align-self:center; padding:9px 10px; }.resort-title-row strong { font-size:12px; }.resort-title-row>span { font-size:7px; }
+ .resort-info p { font-size:9px; margin:3px 0 6px; }.resort-facts { font-size:8px; }
+ .conditions-heading { align-items:flex-end; }.clock-display { font-size:15px; }
+ .conditions-grid { grid-template-columns:1fr; gap:8px; }.time-card { grid-column:auto; }
+ .condition-card { padding:12px; }.control-title { font-size:10px; margin-bottom:8px; }
+ .alpine-menu .chip { padding:7px 8px; font-size:9px; }
+ .menu-footer { padding-top:17px; font-size:7px; }
+ .menu-footer span:last-child { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { .alpine-menu-bg img { animation:none; } .resort-card,.launch-button,.resort-art>img:first-child { transition:none; } }
+
+.minimap-frame { width:184px; height:184px; position:relative; padding:6px; border-radius:50%; background:linear-gradient(145deg,rgba(247,251,255,.36),rgba(16,25,35,.82)); border:1px solid rgba(255,255,255,.45); box-shadow:0 10px 34px #0008,inset 0 0 0 1px #ffffff20; }
+.minimap-canvas { display:block; width:100%; height:100%; border-radius:50%; border:1px solid rgba(255,255,255,.55); }
+.minimap-north { position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:2; width:17px; height:17px; display:grid; place-items:center; border-radius:50%; color:#fff; background:#12202dbd; border:1px solid #ffffff55; font-size:9px; font-weight:800; text-shadow:0 1px 4px #000; }
+.minimap-scale { position:absolute; left:50%; bottom:7px; transform:translateX(-50%); z-index:2; padding:2px 6px; border-radius:9px; color:#fff; background:#10202ab5; font-size:7px; font-weight:700; letter-spacing:.14em; white-space:nowrap; }
+.touch-controls { display:none; }
+@media (max-width:760px), (pointer:coarse) {
+ .minimap-frame { width:clamp(92px,25vw,132px); height:clamp(92px,25vw,132px); padding:4px; }
+ .minimap-north { top:5px; width:14px; height:14px; font-size:8px; }
+ .minimap-scale { bottom:4px; font-size:6px; }
+ .touch-controls { display:block; position:absolute; inset:0; pointer-events:none; }
+ .touch-look-pad { position:absolute; z-index:1; right:0; top:20%; bottom:26%; width:47%; display:flex; justify-content:center; align-items:center; color:#ffffff5c; pointer-events:auto; touch-action:none; user-select:none; }
+ .touch-look-pad span { transform:rotate(-90deg); padding:5px 8px; border:1px solid #ffffff26; border-radius:99px; background:#09121c30; font-size:7px; letter-spacing:.2em; }
+ .touch-steering { position:absolute; z-index:4; left:10px; bottom:17px; display:flex; gap:7px; pointer-events:auto; }
+ .touch-action-grid { position:absolute; z-index:4; right:10px; bottom:15px; width:min(58vw,244px); display:grid; grid-template-columns:repeat(4,minmax(38px,1fr)); gap:5px; pointer-events:auto; }
+ .touch-steering button,.touch-action-grid button { min-width:0; min-height:42px; padding:0 4px; border-radius:11px; border:1px solid #ffffff50; color:white; background:linear-gradient(180deg,#253443e8,#111c28e8); box-shadow:0 4px 12px #0008,inset 0 1px #ffffff21; font-size:9px; font-weight:750; letter-spacing:.04em; touch-action:none; user-select:none; -webkit-user-select:none; }
+ .touch-steering button { width:43px; height:46px; font-size:19px; }
+ .touch-steering button:active,.touch-action-grid button:active { background:#d98645; color:#17130f; transform:scale(.96); }
+ .touch-action-grid .touch-push { background:linear-gradient(180deg,#57826c,#294c3b); }
+ .touch-action-grid .touch-brake { background:linear-gradient(180deg,#a75d4b,#663329); }
+ .absolute.bottom-6.left-1\/2.-translate-x-1\/2.text-center { bottom:clamp(125px,24vh,190px); }
+ .absolute.bottom-6.left-1\/2.-translate-x-1\/2.text-center>div:first-child { font-size:42px; }
+ .absolute.top-5.right-5 { top:9px; right:9px; gap:5px; }
+ .absolute.top-5.right-5>.glass.rounded-xl { padding:6px 9px; }
+ .absolute.top-5.right-5>.glass.rounded-xl>div:first-child { font-size:13px; }
+ .absolute.top-5.left-5 { top:9px; left:9px; max-width:52%; gap:5px; }
+ .absolute.top-5.left-5>.glass.rounded-xl { padding:7px 9px; }
+ .absolute.top-5.left-5>.glass.rounded-xl .text-xs { font-size:9px; }
+ .absolute.top-5.left-5>.glass.rounded-xl:last-child { flex-wrap:wrap; gap:5px 9px; }
+ .absolute.top-5.left-1\/2 { display:none; }
+ .absolute.bottom-6.left-5 { display:none; }
+ .absolute.inset-x-0.bottom-28 { display:none; }
+ .hud-fps { display:none; }
+ .absolute.bottom-40.left-1\/2.-translate-x-1\/2 { bottom:145px; font-size:12px; }
+}
+@media (max-width:390px) {
+ .touch-steering { left:6px; gap:4px; }
+ .touch-steering button { width:37px; min-height:42px; }
+ .touch-action-grid { right:6px; width:min(62vw,224px); grid-template-columns:repeat(4,minmax(34px,1fr)); gap:4px; }
+ .touch-action-grid button { min-height:38px; font-size:8px; }
+}
+@media (max-width:760px), (pointer:coarse) {
+ .touch-action-grid { bottom:12px; }
+ .touch-action-grid button { min-height:39px; }
+ .absolute.bottom-6.left-1\/2.-translate-x-1\/2.text-center { bottom:clamp(190px,35vh,285px); }
+ .absolute.bottom-40.left-1\/2.-translate-x-1\/2 { bottom:clamp(165px,29vh,230px); }
+}

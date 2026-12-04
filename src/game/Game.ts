@@ -155,18 +155,36 @@ export class Game {
     if (this.paused) return;
     if (document.pointerLockElement === this.canvas || this.mouseDown) { this.dx += e.movementX; this.dy += e.movementY; }
   };
+  private isTouchDevice() { return (navigator.maxTouchPoints ?? 0) > 0 || window.matchMedia?.("(pointer: coarse)").matches === true; }
   private onDown = () => {
     if (this.paused) return;
     this.mouseDown = true;
-    if (document.pointerLockElement !== this.canvas) this.canvas.requestPointerLock?.();
+    if (!this.isTouchDevice() && document.pointerLockElement !== this.canvas) this.canvas.requestPointerLock?.();
   };
   private onUp = () => { this.mouseDown = false; };
   private onWheel = (e: WheelEvent) => { if (!this.paused) this.wheel += e.deltaY; };
   private onLock = () => {
-    if (!document.pointerLockElement && !this.paused && !this.disposed) this.cb.onPause();
+    if (!this.isTouchDevice() && !document.pointerLockElement && !this.paused && !this.disposed) this.cb.onPause();
   };
   private onResize = () => this.resize();
   private onBlur = () => { this.keys.clear(); };
+
+  /** Virtual keyboard input for touch controls; uses the same simulation path as physical keys. */
+  setTouchControl(code: string, down: boolean) {
+    if (down) {
+      if (this.keys.has(code)) return;
+      this.keys.add(code);
+      this.edge.add(code);
+      if (code === "Escape" && !this.paused) this.cb.onPause();
+      if (code === "KeyM" && !this.paused) this.cb.onMap();
+    } else {
+      this.keys.delete(code);
+    }
+  }
+
+  addTouchLook(dx: number, dy: number) {
+    if (!this.paused) { this.dx += dx; this.dy += dy; }
+  }
 
   private attach() {
     window.addEventListener("keydown", this.onKey);
@@ -192,7 +210,7 @@ export class Game {
   // ---------------------------------------------------------------- public API
   toast(s: string) { this.toastText = s; this.toastT = 2.6; }
   pause() { this.paused = true; if (document.pointerLockElement) document.exitPointerLock(); this.keys.clear(); }
-  resume() { this.paused = false; this.last = performance.now(); this.audio.resume(); this.canvas.requestPointerLock?.(); }
+  resume() { this.paused = false; this.last = performance.now(); this.audio.resume(); if (!this.isTouchDevice()) this.canvas.requestPointerLock?.(); }
   startAudio(music: boolean) { this.audio.start(); this.audio.setVolumes(this.audio.volume, music ? this.audio.musicVolume : 0, this.audio.sfxVolume); }
   setVolumes(m: number, mu: number, s: number) { this.audio.setVolumes(m, mu, s); }
   setTime(t: number) { this.env.setTime(t); }

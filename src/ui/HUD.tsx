@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { PointerEvent } from "react";
 import type { Game, HudState } from "../game/Game";
 import { DIFF_NAMES, DIFF_COLORS } from "../game/types";
 
@@ -26,11 +27,11 @@ function Minimap({ game }: { game: Game }) {
       const c = ref.current, w = game.world;
       if (!c || !w || !game.player) return;
       const ctx = c.getContext("2d")!, S = c.width, R = S / 2;
-      const p = game.player, k = w.mapCanvas.width / w.size, span = 900;
+      const p = game.player, k = w.mapCanvas.width / w.size, span = 760;
       ctx.save();
       ctx.clearRect(0, 0, S, S);
       ctx.beginPath(); ctx.arc(R, R, R - 2, 0, 7); ctx.clip();
-      ctx.fillStyle = "#cfd8e4"; ctx.fillRect(0, 0, S, S);
+      ctx.fillStyle = "#dce6ed"; ctx.fillRect(0, 0, S, S);
       ctx.translate(R, R);
       ctx.rotate(p.camYaw + Math.PI);
       const sc = S / span;
@@ -43,11 +44,42 @@ function Minimap({ game }: { game: Game }) {
       ctx.fillStyle = "#ff6a1f"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore();
+      // North indicator follows the rotating map, rather than pretending that screen-up is north.
+      const angle = p.camYaw + Math.PI, nr = R - 21, nx = R + Math.sin(angle) * nr, ny = R - Math.cos(angle) * nr;
+      ctx.save(); ctx.translate(nx, ny); ctx.rotate(angle);
+      ctx.fillStyle = "#13202b"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("N", 0, 0);
+      ctx.restore();
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
   }, [game]);
-  return <canvas ref={ref} width={200} height={200} className="w-[170px] h-[170px] rounded-full border-2 border-white/50 shadow-2xl" />;
+  return <div className="minimap-frame" aria-label="Rotating trail minimap"><canvas ref={ref} width={256} height={256} className="minimap-canvas"/><span className="minimap-scale">TRAILS · LIFTS</span></div>;
+}
+
+function TouchControls({ game }: { game: Game }) {
+  const look = useRef<{ id: number; x: number; y: number } | null>(null);
+  const attrs = (code: string) => ({
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); game.setTouchControl(code, true); },
+    onPointerUp: (e: PointerEvent<HTMLButtonElement>) => { e.preventDefault(); game.setTouchControl(code, false); },
+    onPointerCancel: () => game.setTouchControl(code, false),
+    onLostPointerCapture: () => game.setTouchControl(code, false),
+  });
+  const lookStart = (e: PointerEvent<HTMLDivElement>) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); look.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
+  const lookMove = (e: PointerEvent<HTMLDivElement>) => {
+    const p = look.current;
+    if (!p || p.id !== e.pointerId) return;
+    game.addTouchLook(e.clientX - p.x, e.clientY - p.y);
+    p.x = e.clientX; p.y = e.clientY;
+  };
+  const lookEnd = () => { look.current = null; };
+  const buttons: [string, string, string][] = [["KeyA", "◀", "Turn left"], ["KeyD", "▶", "Turn right"], ["KeyW", "PUSH", "Push forward"], ["KeyS", "BRAKE", "Brake"], ["ShiftLeft", "TUCK", "Tuck for speed"], ["Space", "JUMP", "Jump"], ["KeyE", "LIFT", "Ride lift"], ["KeyX", "SKIS", "Toggle skis"], ["KeyM", "MAP", "Open trail map"], ["Escape", "Ⅱ", "Pause"], ["KeyV", "VIEW", "Change camera"], ["KeyR", "RESET", "Recover skier"]];
+  return <div className="touch-controls" aria-label="Touch skiing controls">
+    <div className="touch-look-pad" onPointerDown={lookStart} onPointerMove={lookMove} onPointerUp={lookEnd} onPointerCancel={lookEnd}><span>DRAG TO LOOK</span></div>
+    <div className="touch-steering">{buttons.slice(0, 2).map(([code, label, title]) => <button key={code} type="button" aria-label={title} title={title} {...attrs(code)}>{label}</button>)}</div>
+    <div className="touch-action-grid">{buttons.slice(2).map(([code, label, title]) => <button key={code} type="button" aria-label={title} title={title} className={code === "KeyS" ? "touch-brake" : code === "KeyW" ? "touch-push" : ""} {...attrs(code)}>{label}</button>)}</div>
+  </div>;
 }
 
 const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -112,7 +144,8 @@ export default function HUD({ h, game, showHelp }: { h: HudState; game: Game; sh
           A/D steer - W push - S brake - Shift tuck<br />E lifts - X skis - V camera - F free cam - M map
         </div>
       )}
-      <div className="absolute bottom-2 right-3 text-[10px] text-white/40">{h.fps} fps</div>
+      <div className="absolute bottom-2 right-3 text-[10px] text-white/40 hud-fps">{h.fps} fps</div>
+      <TouchControls game={game} />
     </div>
   );
 }

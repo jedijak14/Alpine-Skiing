@@ -1,8 +1,8 @@
 # Alpine Descent — Ski Simulator
 
-A high-fidelity, fully procedural alpine skiing simulator that runs in the browser.
-Three distinct mountains (Aurora Peak, Kestrel Ridge, Silverhorn), each with its own
-terrain layout, lift network, and hundreds of generated runs.
+A browser-based alpine skiing simulator with three distinct resorts: Aurora Peak,
+Kestrel Ridge, and Silverhorn. Mountain terrain and trail networks are generated for
+each resort; the skier crowd uses smoothly modeled, non-blocky rider geometry.
 
 ## Run locally
 
@@ -36,3 +36,6 @@ Deployed on Vercel (Vite preset, `dist` output — see `vercel.json`).
 | R | Recover |
 | H | Hide interface |
 | Esc | Pause and settings |
+
+On phones and tablets, use the on-screen steering, push, brake, tuck, jump, lift,
+skis, map, camera, recovery, and pause controls. Drag the right side of the screen to look around.
